@@ -24,7 +24,7 @@ patterns = []
 
 [hooks]
 add = [
-  "git submodule update themes/DoIt"
+  "git submodule update --init themes/DoIt"
 ]
 
 [autolock]
