@@ -1,4 +1,7 @@
 [tools]
+"conda:imagemagick" = "7.1.2_31"
+"conda:exiftool" = "13.69"
+"aqua:oxipng/oxipng" = "10.2.1"
 hugo-extended = "0.169.0"
 node = "26.13.1"
 "npm:wrangler" = "4.164.0"
@@ -49,3 +52,11 @@ run = "node --test .github/scripts/validate-release.test.mjs scripts/release.tes
 [tasks.release]
 description = "Commit staged changes on master, create the next UTC CalVer tag, and atomically push both"
 run = "node scripts/release.mjs"
+
+[tasks."image:prepare"]
+description = "Prepare and verify a privacy-sanitized PNG for publication"
+run = "node scripts/prepare-image.mjs"
+
+[tasks."test:image"]
+description = "Test local image preparation and metadata sanitization"
+run = "node --test scripts/prepare-image.test.mjs"
