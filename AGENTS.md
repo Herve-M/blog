@@ -49,6 +49,8 @@ GitHub Actions deploys pushes to `master` as beta and valid `YYYY.MM.DD.N` tags 
 ## Repository layout and editing conventions
 
 - `content/`: posts, the about page, and page-local assets. Follow nearby posts for front matter, Markdown, and shortcodes; preserve existing asset references.
+- Before publishing photographs, follow [image preparation](docs/image-preparation.md). Run `mise run image:prepare -- SOURCE OUTPUT.png` and validate workflow changes with `mise run test:image`.
+- For image crops, follow [image cropping guidance](docs/image-cropping.md) for composition, color metadata, and validation.
 - `config/_default/`: shared Hugo and DoIt configuration. `config/production/` and `config/staging/` contain environment overrides and deployment files.
 - `layouts/`: project template overrides, including partials. Prefer project overrides to editing theme submodule files.
 - `data/`: structured site data, including author information.
