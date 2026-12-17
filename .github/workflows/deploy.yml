@@ -45,6 +45,7 @@ jobs:
       - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3.6.3
         with:
           version: 2026.11.10
+          install_args: hugo-extended node npm:wrangler
       - name: Validate release tag and checked-out revision
         if: env.TARGET == 'production'
         env:
