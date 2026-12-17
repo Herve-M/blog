@@ -4,7 +4,7 @@ subtitle: ""
 slug: "optiplex-7090-2-5gbe-upgrade"
 date: 2025-06-21
 lastmod: 2025-06-21
-draft: true
+draft: false
 authors: [herve-m]
 description: ""
 
@@ -26,6 +26,8 @@ featuredImagePreview: "overview.png"
 ---
 
 Upgrading my DELL OptiPlex 7090 to 2.5Gb using an M.2 A+E based Intel I226 2.5GbE network card.
+
+<!--more-->
 
 ## Hardware
 
