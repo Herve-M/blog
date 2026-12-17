@@ -1,0 +1,31 @@
+# Grove - Git worktree management
+# https://github.com/sqve/grove
+
+# Use Nerd Font icons in output (when not in plain mode).
+nerd_fonts = true
+
+stale_threshold = "30d"
+
+plain = false
+
+debug = false
+
+fetch_base = true
+
+[preserve]
+patterns = []
+
+exclude = []
+
+directories = []
+
+[link]
+patterns = []
+
+[hooks]
+add = [
+  "git submodule update themes/DoIt"
+]
+
+[autolock]
+patterns = ["master"]
