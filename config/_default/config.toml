@@ -102,7 +102,7 @@ enableRobotsTXT= true
     # cache remote images for better optimisations
     cacheRemote = false
     # Image resizing and optimisation
-    optimise = false
+    optimise = true
 
   [params.home]
     [params.home.profile]
