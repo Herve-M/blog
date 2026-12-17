@@ -2,7 +2,7 @@
 title: "Trying Dalat cholocate tea"
 subtitle: "And also chocolate cider?!"
 slug: "vietnam-dalat-chocolate-tea"
-date: 2025-06-01
+date: 2025-05-13
 lastmod: 2025-06-01
 draft: false
 authors: [herve-m]
