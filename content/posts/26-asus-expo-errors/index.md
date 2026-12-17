@@ -76,6 +76,6 @@ According to my ASUS motherboard manual:
 
 Funny enough AGESA changelog for ComboAM5PI from PI_Pre1.3.0.0 to PI 1.3.0.1b according to [Wikipedia](https://en.wikipedia.org/wiki/AGESA#Version_history):
 
-![AGESA version history from Wikipedia](AGESA-changelog-wikipedia.png)
+{{< image src="AGESA-changelog-wikipedia.png" caption="AGESA version history from Wikipedia" optimise=false linked=false >}}
 
 At the end, nothing really explains how this happened without any hardware changes; suddenly one day you can wake up and find out your RAM configuration is unstable and creates random crashes..
