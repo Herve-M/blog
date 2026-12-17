@@ -10,7 +10,7 @@ rumdl = "0.2.77"
 lockfile = true
 
 [tasks]
-serve = "hugo serve --disableFastRender"
+serve = "hugo serve --disableFastRender --renderToMemory"
 
 [tasks."build:beta"]
 description = "Build beta, including drafts and future posts, with Pages deployment files"
