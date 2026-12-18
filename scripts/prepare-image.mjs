@@ -7,6 +7,8 @@ import { isDeepStrictEqual } from 'node:util';
 const dates = ['DateTimeOriginal', 'CreateDate', 'OffsetTimeOriginal', 'OffsetTimeDigitized',
   'SubSecTimeOriginal', 'SubSecTimeDigitized'];
 const colors = { gAMA: 4, cHRM: 32, sRGB: 1 };
+const quality = '95';
+const method = 6;
 const binaries = new Map();
 
 function check(ok, message) {
@@ -30,8 +32,7 @@ export function run(tool, args, cwd) {
   return result.stdout;
 }
 
-// ExifTool validates the PNG but accepts unknown ancillary chunks. Keep their
-// names visible and retain exact source color declarations without re-encoding.
+// PNG input only. Inspect animation and color declarations before decoding.
 export function chunks(bytes) {
   const parts = [];
   for (let i = 8; i < bytes.length;) {
@@ -62,20 +63,46 @@ function captureTimes(tags) {
   return times;
 }
 
-export function verify(exif, file, bytes, times = {}, icc = Buffer.alloc(0), color = []) {
-  const { SourceFile, 'ExifTool:Validate': status, 'PNG:ProfileName': profileName, ...actual } =
-    metadata(exif, file, '-Validate', '-PNG:ProfileName', '-EXIF:all', '-MakerNotes:all', '-XMP:all', '-IPTC:all');
+// Accept only the still, lossy subset emitted by our encoder and metadata writer.
+export function webp(bytes, times = {}, icc = Buffer.alloc(0)) {
+  const id = i => bytes.toString('latin1', i, i + 4);
+  check(bytes.length >= 12 && id(0) === 'RIFF' && id(8) === 'WEBP' &&
+    bytes.readUInt32LE(4) === bytes.length - 8, 'Invalid WebP header');
+  const parts = new Map();
+  for (let i = 12; i < bytes.length;) {
+    check(i + 8 <= bytes.length, 'Truncated WebP header');
+    const name = id(i);
+    const size = bytes.readUInt32LE(i + 4);
+    const end = i + 8 + size;
+    check(size && end <= bytes.length && (!(size % 2) || bytes[end] === 0), 'Invalid WebP size or padding');
+    check(!parts.has(name), 'Duplicate WebP chunk');
+    parts.set(name, bytes.subarray(i + 8, end));
+    i = end + size % 2;
+  }
+  const image = parts.get('VP8 ');
+  const alpha = parts.get('ALPH');
+  const flags = (icc.length ? 32 : 0) | (alpha ? 16 : 0) | (Object.keys(times).length ? 8 : 0);
+  const expected = [flags && 'VP8X', icc.length && 'ICCP', alpha && 'ALPH', 'VP8 ', (flags & 8) && 'EXIF'];
+  check(isDeepStrictEqual([...parts.keys()], expected.filter(Boolean)), 'Unexpected WebP chunks');
+  check(image.length >= 10 && image.readUIntLE(3, 3) === 0x2a019d && !(image[0] & 1), 'Invalid VP8 frame');
+  if (flags) {
+    const header = parts.get('VP8X');
+    check(header.length === 10 && header.readUInt32LE() === flags &&
+      header.readUIntLE(4, 3) + 1 === image.readUInt16LE(6) &&
+      header.readUIntLE(7, 3) + 1 === image.readUInt16LE(8), 'Invalid WebP extended header');
+  }
+  if (icc.length) check(parts.get('ICCP').equals(icc), 'ICC mismatch');
+  return { image, alpha };
+}
+
+export function verify(exif, file, bytes, times = {}, icc = Buffer.alloc(0)) {
+  const payload = webp(bytes, times, icc);
+  const { SourceFile, 'ExifTool:Validate': status, ...actual } =
+    metadata(exif, file, '-Validate', '-EXIF:all', '-MakerNotes:all', '-XMP:all', '-IPTC:all');
   check(status === '0 0 0', 'ExifTool validation failed');
   check(isDeepStrictEqual(actual, times), 'Unexpected EXIF metadata or changed timestamps');
-  check(profileName === (icc.length ? 'icm' : undefined) && exif('-b', '-ICC_Profile', file).equals(icc), 'ICC mismatch');
-
-  const expected = ['IHDR', 'IEND', ...color.map(c => c.type)];
-  if (Object.keys(times).length) expected.push('eXIf');
-  if (icc.length) expected.push('iCCP');
-  const parts = chunks(bytes);
-  const names = parts.map(c => c.type).filter(name => name !== 'IDAT');
-  check(isDeepStrictEqual(names.sort(), expected.sort()), 'Unexpected, missing or duplicate PNG chunk');
-  check(color.every(c => parts.some(p => p.raw.equals(c.raw))), 'Changed PNG color information');
+  check(exif('-b', '-ICC_Profile', file).equals(icc), 'ICC mismatch');
+  return payload;
 }
 
 function publish(bytes, destination) {
@@ -112,16 +139,22 @@ function inspect(exif, input, format, path) {
       if (part.type === 'cICP') tags.set('TransferCharacteristics', String(part.raw[9]));
     }
   }
-  return { tags, times, icc, color, heic };
+  if (color.some(({ type, raw }) =>
+    (type === 'gAMA' && raw.readUInt32BE(8) !== 45455) ||
+    (type === 'cHRM' && [31270,32900,64000,33000,30000,60000,15000,6000].some((v,i) => raw.readUInt32BE(8+i*4) !== v)))) {
+    console.warn('Warning: Nonstandard PNG color declarations cannot be retained. Check color appearance.');
+  }
+  return { tags, times, icc, heic };
 }
 
 function encode(magick, image, output, tags, heic, icc) {
-  const [width, height, depth, space, channels] = magick(image, '-format', '%w %h %z %[colorspace] %[channels]', 'info:').split(' ');
+  const [width, height, depth, space] = magick(image, '-format', '%w %h %z %[colorspace]', 'info:').split(' ');
   check(['sRGB','Gray','RGB','LinearGray'].includes(space), 'Unsupported color space. Export an RGB image first.');
   if (icc.length) {
-    const expected = space.includes('Gray') ? 'GRAY' : 'RGB ';
-    check(tags.get('ColorSpaceData') === expected, 'ICC profile does not match decoded color space');
+    check(!space.includes('Gray') && tags.get('ColorSpaceData') === 'RGB ', 'ICC incompatible with RGB WebP');
   }
+  check(width <= 16383 && height <= 16383, 'WebP dimensions cannot exceed 16383 pixels');
+  if (depth > 8) console.warn('Warning: WebP reduces high bit depth to 8 bits per channel.');
   if (tags.has('HDRGainMapVersion') || ['16','18'].includes(tags.get('TransferCharacteristics')) ||
       (!icc.length && (heic || tags.has('TransferCharacteristics') || tags.has('ColorPrimaries')))) {
     console.warn('Warning: SDR fallback uses decoded base pixels. HDR, gain maps or color appearance may differ.');
@@ -134,35 +167,33 @@ function encode(magick, image, output, tags, heic, icc) {
   const names = ['', 'TopLeft','TopRight','BottomRight','BottomLeft','LeftTop','RightTop','RightBottom','LeftBottom'];
   check(names[orientation], 'Invalid EXIF orientation');
   const dimensions = (orientation >= 5 ? [height,width] : [width,height]).join('x');
-  const bits = depth > 8 ? '16' : '8';
-  const colorType = (space.includes('Gray') ? 0 : 2) + (channels.endsWith('a') && channels !== 'gray' ? 4 : 0);
-  magick(image, '-orient', names[orientation], '-auto-orient', '-strip', '-orient', 'Undefined',
-    '-depth', bits, '-define', 'png:bit-depth=' + bits, '-define', 'png:color-type=' + colorType,
-    '-define', 'png:exclude-chunk=all', output);
+  const normalize = icc.length ? [] : ['-colorspace', 'sRGB'];
+  magick(image, '-orient', names[orientation], '-auto-orient', ...normalize, '-strip', '-orient', 'Undefined',
+    '-depth', '8', '-quality', quality, '-define', 'webp:method=' + method, output);
   return dimensions;
 }
 
 export function prepare(source, destination) {
   const ext = extname(source).toLowerCase();
   const format = { '.jpg': 'JPEG', '.jpeg': 'JPEG', '.png': 'PNG', '.heic': 'HEIC', '.heif': 'HEIC' }[ext];
-  check(format && /\.png$/i.test(destination), 'Expected HEIC, JPEG or PNG input and a PNG destination');
+  check(format && /\.webp$/i.test(destination), 'Expected HEIC, JPEG or PNG input and a WebP destination');
   check(statSync(source).isFile(), 'Expected a regular source file');
   check(!lstatSync(destination, { throwIfNoEntry: false }), 'Destination already exists');
   const dir = mkdtempSync(join(tmpdir(), 'prepare-image-'));
   const input = 'source' + ext;
-  const output = 'result.png';
+  const output = 'result.webp';
   const path = name => join(dir, name);
   const exif = (...args) => run('exiftool', ['-config', '', ...args], dir);
   const magick = (...args) => run('magick', args, dir).toString();
   try {
     copyFileSync(source, path(input));
-    const { tags, times, icc, color, heic } = inspect(exif, input, format, path);
+    const { tags, times, icc, heic } = inspect(exif, input, format, path);
     const image = format + ':' + input + '[0]';
     const dimensions = encode(magick, image, output, tags, heic, icc);
     const pixels = () => magick(output, '-format', '%wx%h %#', 'info:');
     const before = pixels();
     check(before.startsWith(dimensions + ' '), 'Unexpected oriented dimensions');
-    run('oxipng', ['-q', '-o', '2', '--nx', '--strip', 'all', output], dir);
+    const encoded = webp(readFileSync(path(output)));
 
     const assignments = Object.entries(times).map(([key, value]) => '-' + key + '=' + value);
     if (icc.length) {
@@ -170,16 +201,12 @@ export function prepare(source, destination) {
       assignments.push('-ICC_Profile<=original.icc');
     }
     if (assignments.length) exif('-api', 'NoMandatory=1', '-overwrite_original', ...assignments, output);
-    if (color.length) {
-      const png = readFileSync(path(output));
-      // Insert color declarations immediately after the fixed PNG header.
-      writeFileSync(path(output), Buffer.concat([png.subarray(0, 33), ...color.map(c => c.raw), png.subarray(33)]));
-    }
     const result = readFileSync(path(output));
-    verify(exif, output, result, times, icc, color);
+    const payload = verify(exif, output, result, times, icc);
+    check(isDeepStrictEqual(encoded, payload), 'Encoded image changed');
     check(pixels() === before, 'Pixel verification failed');
     publish(result, destination);
-    console.log('Verified PNG', dimensions, result.length, 'bytes,', Object.keys(times).length, 'timestamp fields, ICC', icc.length ? 'matched' : 'absent');
+    console.log('Verified WebP Q' + quality, dimensions, result.length, 'bytes,', Object.keys(times).length, 'timestamp fields, ICC', icc.length ? 'matched' : 'absent');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -187,7 +214,7 @@ export function prepare(source, destination) {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  const usage = 'Usage: mise run image:prepare -- <source> <destination.png>';
+  const usage = 'Usage: mise run image:prepare -- <source> <destination.webp> (lossy WebP Q' + quality + ', method ' + method + ')';
   try {
     if (args.length === 1 && args[0] === '--help') console.log(usage);
     else {

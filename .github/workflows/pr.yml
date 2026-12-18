@@ -28,6 +28,22 @@ jobs:
       - name: Lint all Markdown
         run: mise run check-hooks
 
+  images:
+    name: Image preparation
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3.6.3
+        with:
+          version: 2026.11.10
+          install_args: node conda:imagemagick conda:exiftool
+      - name: Test image preparation
+        run: mise run test:image
+
   hugo:
     name: Hugo (${{ matrix.target }})
     if: github.event.pull_request.draft == false

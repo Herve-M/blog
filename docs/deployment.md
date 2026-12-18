@@ -48,7 +48,7 @@ git lfs pull
 mise run install-hooks
 ```
 
-Mise pins Hugo Extended, Node.js, Wrangler, GitHub CLI, prek, rumdl, ImageMagick, ExifTool, and OxiPNG. The last three support [local image preparation](image-preparation.md) and are excluded from deployment installs. Keep `mise.toml` and `mise.lock` together when updating tools. The inactive FeelIt and LoveIt theme submodules are not needed.
+Mise pins Hugo Extended, Node.js, Wrangler, GitHub CLI, prek, rumdl, ImageMagick and ExifTool. The last two support [local image preparation](image-preparation.md) and are excluded from deployment installs. Keep `mise.toml` and `mise.lock` together when updating tools. Non-draft PRs also run `mise run test:image` on Linux. The inactive FeelIt and LoveIt theme submodules are not needed.
 
 ```sh
 mise run serve
