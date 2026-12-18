@@ -11,7 +11,7 @@ GitHub Actions builds this Hugo site and uploads the generated `public/` directo
 ## Public comments
 
 [giscus](https://giscus.app/) uses [Herve-M/blog-comments](https://github.com/Herve-M/blog-comments/discussions) for both sites.
-Production uses **Blog Comments** and staging uses **Beta Comments**. Both categories are public, including discussions on beta drafts.
+Production uses **Comments** and staging uses **[Beta] Comments**. Both categories are public, including discussions on beta drafts.
 
 Keep Discussions enabled and grant the giscus app access to the comments repository.
 Its `giscus.json` allows embeds from `https://nherve.dev` and `https://beta.nherve.dev`.

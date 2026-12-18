@@ -15,5 +15,5 @@
         enable = true
         dataRepo = "Herve-M/blog-comments"
         dataRepoId = "R_kgDOWYRUcw"
-        dataCategory = "Blog Comments"
+        dataCategory = "Comments"
         dataCategoryId = "DIC_kwDOWYRUc84DNxQI"
