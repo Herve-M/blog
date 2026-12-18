@@ -11,6 +11,8 @@ theme = "DoIt"
 
 enableRobotsTXT= true
 
+ignoreFiles = ['(^|/)notes\.md$']
+
 [params]
   version = "0.4.X"
   fingerprint = "sha256"
