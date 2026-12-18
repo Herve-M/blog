@@ -13,7 +13,7 @@
       enable = true
       [params.page.comment.giscus]
         enable = true
-        dataRepo = "Herve-M/blog"
-        dataRepoId = "MDEwOlJlcG9zaXRvcnk4MDkzMzQyNg=="
-        dataCategory = "General"
-        dataCategoryId = "DIC_kwDOBNLyMs4CQq_3"
+        dataRepo = "Herve-M/blog-comments"
+        dataRepoId = "R_kgDOWYRUcw"
+        dataCategory = "Blog Comments"
+        dataCategoryId = "DIC_kwDOWYRUc84DNxQI"

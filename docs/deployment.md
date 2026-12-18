@@ -8,6 +8,16 @@ GitHub Actions builds this Hugo site and uploads the generated `public/` directo
 | Push a valid `YYYY.MM.DD.N` tag on master history | `production` | `master` (production) | `nherve.dev` |
 | Non-draft pull request | Both, checks only | No upload | None |
 
+## Public comments
+
+[giscus](https://giscus.app/) uses [Herve-M/blog-comments](https://github.com/Herve-M/blog-comments/discussions) for both sites.
+Production uses **Blog Comments** and staging uses **Beta Comments**. Both categories are public, including discussions on beta drafts.
+
+Keep Discussions enabled and grant the giscus app access to the comments repository.
+Its `giscus.json` allows embeds from `https://nherve.dev` and `https://beta.nherve.dev`.
+If a category is recreated, update its ID in the corresponding Hugo environment configuration.
+After deployment, check the same post on both sites and confirm each loads its own thread.
+
 ## One-time migration
 
 Before enabling the GitHub deployment workflow:
