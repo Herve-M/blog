@@ -1,3 +1,5 @@
 static/**.png filter=lfs diff=lfs merge=lfs -text
 static/**.svg filter=lfs diff=lfs merge=lfs -text
 content/**/*.png filter=lfs diff=lfs merge=lfs -text
+static/**.webp filter=lfs diff=lfs merge=lfs -text
+content/**/*.webp filter=lfs diff=lfs merge=lfs -text

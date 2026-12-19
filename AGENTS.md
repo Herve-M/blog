@@ -42,14 +42,14 @@ Use both builds for shared configuration, template, or theme changes. Inspect af
 
 Each build task clears generated output while preserving `public/.gitkeep`, runs Hugo, and copies the corresponding `_headers` and `_redirects` into `public/`. Beta uses Hugo's existing `staging` environment and includes drafts, expired posts, and future posts. Production includes expired posts but excludes drafts and future posts.
 
-Install local Markdown hooks with `mise run install-hooks`. Hooks run mise-managed rumdl in check-only mode across all repository Markdown on every commit, including commits that touch no Markdown. All repository Markdown must pass the configured lint rules, including unchanged posts and documentation. Use `mise run check-hooks` for the same full check, or `mise run lint-markdown -- path/to/file.md` for a focused check during editing. Non-draft PRs lint all repository Markdown and build both environments against the PR merge revision. Theme submodules and generated output are excluded. Validate release checks with `mise run test:release`.
+Install local Markdown hooks with `mise run install-hooks`. Hooks run mise-managed rumdl in check-only mode across all repository Markdown on every commit, including commits that touch no Markdown. All repository Markdown must pass the configured lint rules, including unchanged posts and documentation. Use `mise run check-hooks` for the same full check, or `mise run lint-markdown -- path/to/file.md` for a focused check during editing. Non-draft PRs run image preparation tests, lint all repository Markdown and build both environments against the PR merge revision. Theme submodules and generated output are excluded. Validate release checks with `mise run test:release`.
 
 GitHub Actions deploys pushes to `master` as beta and valid `YYYY.MM.DD.N` tags on master history as production. See [deployment setup and releases](docs/deployment.md) for Cloudflare settings, required GitHub secrets, and release commands.
 
 ## Repository layout and editing conventions
 
 - `content/`: posts, the about page, and page-local assets. Follow nearby posts for front matter, Markdown, and shortcodes; preserve existing asset references.
-- Before publishing photographs, follow [image preparation](docs/image-preparation.md). Run `mise run image:prepare -- SOURCE OUTPUT.png` and validate workflow changes with `mise run test:image`.
+- Before publishing photographs, follow [image preparation](docs/image-preparation.md). Prepare new photographs as full-resolution WebP Q95 (method 6). Keep Hugo’s responsive optimization settings unchanged. Run `mise run image:prepare -- SOURCE OUTPUT.webp` and validate workflow changes with `mise run test:image`.
 - For image crops, follow [image cropping guidance](docs/image-cropping.md) for composition, color metadata, and validation.
 - `config/_default/`: shared Hugo and DoIt configuration. `config/production/` and `config/staging/` contain environment overrides and deployment files.
 - `layouts/`: project template overrides, including partials. Prefer project overrides to editing theme submodule files.

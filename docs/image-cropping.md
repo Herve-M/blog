@@ -6,7 +6,7 @@ Work from the actual image, not a Git LFS pointer. Preserve the original and sav
 
 ## Image quality and metadata
 
-- Crop without resampling when a pixel-exact crop meets the task. PNG encoding is lossless, but cropping reduces image dimensions. If resizing or converting formats is necessary, choose settings appropriate for the intended display and check the result.
+- Crop without resampling when a pixel-exact crop meets the task. Crop from the original and use a lossless working file before the single final Q95 WebP encode. PNG encoding is lossless, but cropping reduces image dimensions. If resizing or converting formats is necessary, choose settings appropriate for the intended display and check the result.
 - Inspect the source's color information and verify it in the output. Preserve applicable ICC profiles and format-specific color information, such as PNG chromaticity and gamma, so the image retains its intended appearance. Do not assume an image contains an ICC profile or that an image library automatically preserves metadata.
 - Check orientation before choosing crop coordinates. Preserve or normalize orientation consistently with the actual pixel data; do not blindly copy orientation metadata after rotating pixels. Update or omit metadata such as embedded thumbnails or dimensions if it would describe the original rather than the crop.
 - Inspect other embedded metadata before publication. Record required attribution and licensing in the post before [preparing the final image](image-preparation.md). The preparation task removes embedded credits and location, identity, and device fields outside its allowlist. Follow the [attachment metadata privacy policy](agents/attachment-metadata-review.md) for what may constitute a privacy exposure.

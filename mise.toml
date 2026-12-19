@@ -1,7 +1,6 @@
 [tools]
 "conda:imagemagick" = "7.1.2_31"
 "conda:exiftool" = "13.69"
-"aqua:oxipng/oxipng" = "10.2.1"
 hugo-extended = "0.169.0"
 node = "26.13.1"
 "npm:wrangler" = "4.164.0"
@@ -54,7 +53,7 @@ description = "Commit staged changes on master, create the next UTC CalVer tag, 
 run = "node scripts/release.mjs"
 
 [tasks."image:prepare"]
-description = "Prepare and verify a privacy-sanitized PNG for publication"
+description = "Prepare and verify a privacy-sanitized Q95 WebP for publication"
 run = "node scripts/prepare-image.mjs"
 
 [tasks."test:image"]

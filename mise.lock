@@ -876,22 +876,6 @@ checksum = "sha256:cf896717611de9608a000664b7020bb56d2ac1298b2222c356756f7f76c5e
 url = "https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.6.0-hc9dc16f_0.conda"
 checksum = "sha256:b16003e36dbfc224fc06e0e789e70a8d17e97872d5b0f2dae9092d3a5394a875"
 
-[[tools."aqua:oxipng/oxipng"]]
-version = "10.2.1"
-backend = "aqua:oxipng/oxipng"
-
-[tools."aqua:oxipng/oxipng"."platforms.linux-x64"]
-checksum = "sha256:46e3c4beb9aae57290ad809dd3374b07153579d3322a3778c53900633618b7c6"
-checksum_source = "mise-versions"
-url = "https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/oxipng/oxipng/releases/assets/541676037"
-
-[tools."aqua:oxipng/oxipng"."platforms.macos-arm64"]
-checksum = "sha256:7039fcfc78e8aa1ed2b57d848057a0296f082e92b3e1807ac65402d10d926764"
-checksum_source = "mise-versions"
-url = "https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/oxipng/oxipng/releases/assets/541682884"
-
 [[tools."conda:exiftool"]]
 version = "13.69"
 backend = "conda:exiftool"
