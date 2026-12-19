@@ -29,7 +29,7 @@ For the last quarter of this year, beans from Intenso Coffee Roasters will accom
 
 <!--more-->
 
-Can be found on Shopee VN at https://shopee.vn/intensocoffeeroasters
+Can be found on Shopee VN at <https://shopee.vn/intensocoffeeroasters>
 
 - [Bossa Nova](https://shopee.vn/(G%C3%B3i-50g)-C%C3%A0-Ph%C3%AA-Rang-%C4%91%E1%BA%ADm-Bossa-Nova-(100-Arabica-Vi%E1%BB%87t-Nam)-Intenso-Coffee-Roasters-i.290379754.21695341771)
 - [I'm Fine](https://shopee.vn/(G%C3%B3i-50g)-C%C3%A0-Ph%C3%AA-100-Arabica-Blend-Rang-V%E1%BB%ABa-I'm-Fine-C%C3%A2n-B%E1%BA%B1ng-D%C3%A0y-D%E1%BA%B7n-Intenso-Coffee-Roasters-i.290379754.23461191512)
